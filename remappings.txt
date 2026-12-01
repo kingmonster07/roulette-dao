@@ -1,0 +1,2 @@
+@chainlink/contracts/=node_modules/@chainlink/contracts/
+@openzeppelin/contracts@4.9.6/=node_modules/@openzeppelin/contracts/
