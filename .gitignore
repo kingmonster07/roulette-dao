@@ -19,3 +19,10 @@ frontend/.env.local
 out/
 cache/
 broadcast/
+
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+target/
