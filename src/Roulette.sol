@@ -1,17 +1,11 @@
-
- // SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-import {
-    VRFConsumerBaseV2Plus
-} from "@chainlink/contracts/src/v0.8/vrf/dev/VRFConsumerBaseV2Plus.sol";
+import {VRFConsumerBaseV2Plus} from "@chainlink/contracts/src/v0.8/vrf/dev/VRFConsumerBaseV2Plus.sol";
 
-import {
-    VRFV2PlusClient
-} from "@chainlink/contracts/src/v0.8/vrf/dev/libraries/VRFV2PlusClient.sol";
+import {VRFV2PlusClient} from "@chainlink/contracts/src/v0.8/vrf/dev/libraries/VRFV2PlusClient.sol";
 
 contract Roulette is VRFConsumerBaseV2Plus {
-
     mapping(address => uint256) public balances;
     mapping(address => bool) public hasClaimed;
 
@@ -49,31 +43,13 @@ contract Roulette is VRFConsumerBaseV2Plus {
     mapping(uint256 => uint256) public requestToBetId;
     mapping(uint256 => bool) public requestExists;
 
-    event ChipsClaimed(
-        address indexed player,
-        uint256 amount
-    );
+    event ChipsClaimed(address indexed player, uint256 amount);
 
-    event BetPlaced(
-        uint256 indexed betId,
-        uint256 indexed requestId,
-        address indexed player,
-        uint256 amount
-    );
+    event BetPlaced(uint256 indexed betId, uint256 indexed requestId, address indexed player, uint256 amount);
 
-    event SpinCompleted(
-        uint256 indexed betId,
-        address indexed player,
-        uint8 result,
-        bool won,
-        uint256 payout
-    );
+    event SpinCompleted(uint256 indexed betId, address indexed player, uint8 result, bool won, uint256 payout);
 
-    constructor(
-        address coordinator,
-        uint256 _subscriptionId,
-        bytes32 _keyHash
-    ) VRFConsumerBaseV2Plus(coordinator) {
+    constructor(address coordinator, uint256 _subscriptionId, bytes32 _keyHash) VRFConsumerBaseV2Plus(coordinator) {
         subscriptionId = _subscriptionId;
         keyHash = _keyHash;
     }
@@ -91,12 +67,7 @@ contract Roulette is VRFConsumerBaseV2Plus {
         return balances[msg.sender];
     }
 
-    function placeBet(
-        BetType betType,
-        uint8 chosenNumber,
-        uint256 amount
-    ) external {
-
+    function placeBet(BetType betType, uint8 chosenNumber, uint256 amount) external {
         require(amount > 0, "Amount must be more than 0");
         require(amount <= MAX_BET, "Bet too large");
         require(balances[msg.sender] >= amount, "Not enough chips");
@@ -129,55 +100,25 @@ contract Roulette is VRFConsumerBaseV2Plus {
                 requestConfirmations: REQUEST_CONFIRMATIONS,
                 callbackGasLimit: CALLBACK_GAS_LIMIT,
                 numWords: 1,
-                extraArgs: VRFV2PlusClient._argsToBytes(
-                    VRFV2PlusClient.ExtraArgsV1({
-                        nativePayment: false
-                    })
-                )
+                extraArgs: VRFV2PlusClient._argsToBytes(VRFV2PlusClient.ExtraArgsV1({nativePayment: false}))
             })
         );
 
         requestToBetId[requestId] = betId;
         requestExists[requestId] = true;
 
-        emit BetPlaced(
-            betId,
-            requestId,
-            msg.sender,
-            amount
-        );
+        emit BetPlaced(betId, requestId, msg.sender, amount);
     }
 
     function isRed(uint8 number) public pure returns (bool) {
         require(number <= 36, "Invalid roulette number");
 
-        return (
-            number == 1 ||
-            number == 3 ||
-            number == 5 ||
-            number == 7 ||
-            number == 9 ||
-            number == 12 ||
-            number == 14 ||
-            number == 16 ||
-            number == 18 ||
-            number == 19 ||
-            number == 21 ||
-            number == 23 ||
-            number == 25 ||
-            number == 27 ||
-            number == 30 ||
-            number == 32 ||
-            number == 34 ||
-            number == 36
-        );
+        return (number == 1 || number == 3 || number == 5 || number == 7 || number == 9 || number == 12 || number == 14
+                || number == 16 || number == 18 || number == 19 || number == 21 || number == 23 || number == 25
+                || number == 27 || number == 30 || number == 32 || number == 34 || number == 36);
     }
 
-    function checkWin(
-        BetType betType,
-        uint8 chosenNumber,
-        uint8 result
-    ) public pure returns (bool) {
+    function checkWin(BetType betType, uint8 chosenNumber, uint8 result) public pure returns (bool) {
         require(result <= 36, "Invalid result");
 
         if (betType == BetType.Number) {
@@ -208,10 +149,7 @@ contract Roulette is VRFConsumerBaseV2Plus {
         revert("Invalid bet type");
     }
 
-    function calculatePayout(
-        BetType betType,
-        uint256 amount
-    ) public pure returns (uint256) {
+    function calculatePayout(BetType betType, uint256 amount) public pure returns (uint256) {
         if (betType == BetType.Number) {
             return amount * 36;
         }
@@ -219,11 +157,7 @@ contract Roulette is VRFConsumerBaseV2Plus {
         return amount * 2;
     }
 
-    function settleBet(
-        uint256 betId,
-        uint8 result
-    ) internal {
-
+    function settleBet(uint256 betId, uint8 result) internal {
         require(betId < nextBetId, "Bet does not exist");
 
         Bet storage bet = bets[betId];
@@ -235,37 +169,20 @@ contract Roulette is VRFConsumerBaseV2Plus {
         bet.settled = true;
         betResults[betId] = result;
 
-        bool won = checkWin(
-            bet.betType,
-            bet.chosenNumber,
-            result
-        );
+        bool won = checkWin(bet.betType, bet.chosenNumber, result);
 
         uint256 payout = 0;
 
         if (won) {
-            payout = calculatePayout(
-                bet.betType,
-                bet.amount
-            );
+            payout = calculatePayout(bet.betType, bet.amount);
 
             balances[bet.player] += payout;
         }
 
-        emit SpinCompleted(
-            betId,
-            bet.player,
-            result,
-            won,
-            payout
-        );
+        emit SpinCompleted(betId, bet.player, result, won, payout);
     }
 
-    function fulfillRandomWords(
-        uint256 requestId,
-        uint256[] calldata randomWords
-    ) internal override {
-
+    function fulfillRandomWords(uint256 requestId, uint256[] calldata randomWords) internal override {
         require(requestExists[requestId], "Unknown request");
         require(randomWords.length > 0, "Missing randomness");
 
