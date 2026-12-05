@@ -1,0 +1,60 @@
+cd "/Users/julianchapman/Downloads/C Coding/roulette-dao"
+
+cat > README.md <<'EOF'
+# RouletteDAO
+
+RouletteDAO is a virtual-chip roulette game built with Solidity,
+Chainlink VRF v2.5, Foundry, Rust, and Alloy.
+
+## Deployed Contract
+
+Network: Ethereum Sepolia
+
+Contract:
+0x76F442AAa8EE614A4CE853F73E9E130A42b05EDA
+
+Explorer:
+https://sepolia.etherscan.io/address/0x76F442AAa8EE614A4CE853F73E9E130A42b05EDA
+
+## Features
+
+- Claim 1,000 virtual chips
+- Bet on red, black, odd, even, or numbers 0-36
+- Request verifiable randomness using Chainlink VRF
+- Check chip balances and bet history using Rust
+- Submit real testnet transactions through Alloy
+
+## Solidity Tests
+
+forge test -vv
+
+## Rust CLI
+
+cd roulette-cli
+cargo build
+cargo test
+
+Create a .env file containing:
+
+RPC_URL=YOUR_SEPOLIA_RPC_URL
+CONTRACT_ADDRESS=YOUR_DEPLOYED_CONTRACT_ADDRESS
+PRIVATE_KEY=YOUR_TEST_WALLET_PRIVATE_KEY
+
+Use a dedicated Sepolia test wallet. Never commit private keys.
+
+## Commands
+
+cargo run -- address
+cargo run -- balance
+cargo run -- claim
+cargo run -- bet red 50
+cargo run -- bet number 20 --number 17
+cargo run -- history
+cargo run -- status 0
+
+## Current Limitations
+
+The CLI has successfully claimed chips and placed bets on Sepolia.
+Chainlink VRF settlement depends on sufficient subscription funding.
+Virtual chips have no monetary value.
+EOF
